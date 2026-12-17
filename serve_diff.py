@@ -905,7 +905,7 @@ def signed(order):
 
 
 def signature(who, order):
-    """What a word said from `who` carries of its author's name: the session's signature, and nothing of the reader's."""
+    """What a word said from `who` carries of its author: the session's signature, and nothing of the reader's."""
     name = signed(order) if who == "session" else None
     return {"name": name} if name else {}
 
