@@ -290,15 +290,19 @@ RUNNING = desk_version()
 
 
 def render_page(template, payload):
-    """The page as served: the payload and the grammar inlined, stamped with the moment it was built.
+    """The page as served: payload, grammar and markdown reader inlined, stamped with the moment it was built.
 
-    The grammar is the vendored highlight.js, written into the page rather than fetched by it: the desk serves one file
-    and a review reads the same with the network gone.
+    The grammar is the vendored highlight.js, and the markdown reader the vendored marked and DOMPurify, written into
+    the page rather than fetched by it: the desk serves one file and a review reads the same with the network gone.
     """
     body = json.dumps(payload, separators=(",", ":")).replace("</script", "<\\/script")
     stamp = time.strftime("built %H:%M:%S")
-    grammar = (pathlib.Path(__file__).parent / "vendor" / "highlight.min.js").read_text(encoding="utf-8")
-    return template.replace("__DIFF_DATA__", body).replace("__HIGHLIGHT__", grammar).replace("__BUILD__", stamp)
+    vendor = pathlib.Path(__file__).parent / "vendor"
+    grammar = (vendor / "highlight.min.js").read_text(encoding="utf-8")
+    reader = "\n".join((vendor / name).read_text(encoding="utf-8") for name in ("marked.umd.js", "purify.min.js"))
+    # Replaced in one pass, so nothing one of them holds is taken for another's placeholder.
+    parts = {"__DIFF_DATA__": body, "__HIGHLIGHT__": grammar, "__MARKDOWN__": reader, "__BUILD__": stamp}
+    return re.sub("|".join(parts), lambda found: parts[found.group(0)], template)
 
 
 # The strings of every text tokenized lately, filed by a digest of the text (see 'string_marks'). A branch reads the

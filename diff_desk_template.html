@@ -542,14 +542,14 @@
   }
   td.mark { width: 1%; padding: 0 4px 0 6px; color: var(--faint); user-select: none; }
   td.gut { width: 21px; min-width: 21px; padding: 0 3px; user-select: none; }
-  td.code .hljs-comment, td.code .hljs-quote { color: var(--faint); font-style: italic; }
-  td.code .hljs-string, td.code .hljs-regexp, td.code .hljs-char.escape_, td.code .hljs-subst { color: var(--str); }
-  td.code .hljs-number, td.code .hljs-literal { color: var(--num); }
-  td.code .hljs-keyword, td.code .hljs-built_in, td.code .hljs-type, td.code .hljs-meta { color: var(--key); }
-  td.code .hljs-title, td.code .hljs-title.class_, td.code .hljs-title.function_ { color: var(--accent); }
-  td.code .hljs-attr, td.code .hljs-attribute, td.code .hljs-property, td.code .hljs-variable { color: var(--muted); }
-  td.code .hljs-section, td.code .hljs-name, td.code .hljs-selector-tag { color: var(--key); }
-  td.code .hljs-deletion { color: var(--del-ink); }
+  :is(td.code, .md pre) .hljs-comment, :is(td.code, .md pre) .hljs-quote { color: var(--faint); font-style: italic; }
+  :is(td.code, .md pre) .hljs-string, :is(td.code, .md pre) .hljs-regexp, :is(td.code, .md pre) .hljs-char.escape_, :is(td.code, .md pre) .hljs-subst { color: var(--str); }
+  :is(td.code, .md pre) .hljs-number, :is(td.code, .md pre) .hljs-literal { color: var(--num); }
+  :is(td.code, .md pre) .hljs-keyword, :is(td.code, .md pre) .hljs-built_in, :is(td.code, .md pre) .hljs-type, :is(td.code, .md pre) .hljs-meta { color: var(--key); }
+  :is(td.code, .md pre) .hljs-title, :is(td.code, .md pre) .hljs-title.class_, :is(td.code, .md pre) .hljs-title.function_ { color: var(--accent); }
+  :is(td.code, .md pre) .hljs-attr, :is(td.code, .md pre) .hljs-attribute, :is(td.code, .md pre) .hljs-property, :is(td.code, .md pre) .hljs-variable { color: var(--muted); }
+  :is(td.code, .md pre) .hljs-section, :is(td.code, .md pre) .hljs-name, :is(td.code, .md pre) .hljs-selector-tag { color: var(--key); }
+  :is(td.code, .md pre) .hljs-deletion { color: var(--del-ink); }
   td.code .hljs-addition { color: var(--add-ink); }
   tr.a td.code, tr.a td.mark { background: var(--add-bg); color: var(--ink); }
   tr.a td.ln { background: color-mix(in srgb, var(--add-bg) 70%, var(--surface-sunk)); }
@@ -745,6 +745,7 @@
   /* Whose it is, in the voice their replies are read in: the reader's own, or somebody else's from the pull request. */
   .thread .who .by.you { color: var(--add-ink); }
   .thread .who .by.them { color: var(--stale); }
+  .thread .who .by.session { color: var(--accent); }
   .thread .said { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); }
   .thread .said pre {
     margin: 4px 0;
@@ -814,6 +815,31 @@
     opacity: 0;
   }
   .dot[data-on="true"] { opacity: 1; }
+  /* What is said, read as markdown: set as the text of a thread, so a heading or a table does not outgrow the reply it
+     is in, and the first paragraph runs on from the name saying whose it is. */
+  .thread .said .md { white-space: normal; }
+  .thread .said .md > :first-child { margin-top: 0; }
+  .thread .said .md > :last-child { margin-bottom: 0; }
+  .thread .said .md > p:first-child { display: inline; }
+  .thread .said .md > p:first-child + * { margin-top: 4px; }
+  .thread .said .md p { margin: 4px 0; }
+  .thread .said .md :is(h1, h2, h3, h4, h5, h6) { margin: 8px 0 4px; font-size: 12.5px; font-weight: 650; }
+  .thread .said .md h1 { font-size: 14.5px; }
+  .thread .said .md h2 { font-size: 13.5px; }
+  .thread .said .md :is(ul, ol) { margin: 4px 0; padding-left: 20px; }
+  .thread .said .md li > p { margin: 0; }
+  .thread .said .md li > input[type="checkbox"] { margin: 0 5px 0 0; vertical-align: middle; }
+  .thread .said .md table { display: block; max-width: 100%; overflow-x: auto; margin: 6px 0; border-collapse: collapse; }
+  .thread .said .md :is(th, td) { padding: 2px 8px; border: 1px solid var(--rule-strong); text-align: left; }
+  .thread .said .md th { background: var(--surface-sunk); font-weight: 600; }
+  .thread .said .md hr { margin: 8px 0; border: 0; border-top: 1px solid var(--rule-strong); }
+  .thread .said .md a { color: var(--accent); }
+  .thread .said .md a:not([href]):not(.spot) { color: inherit; }
+  .thread .said .md .spot { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+  .thread .said .md pre code { padding: 0; background: none; }
+  .thread .said .md blockquote { white-space: normal; }
+  .thread .said .md blockquote > :first-child { margin-top: 0; }
+  .thread .said .md blockquote > :last-child { margin-bottom: 0; }
   .thread blockquote, .whisper blockquote {
     display: block;
     margin: 4px 0;
@@ -1187,6 +1213,8 @@
 <script id="data" type="application/json">__DIFF_DATA__</script>
 <!-- Highlight.js, inlined by the desk: the page is one file, and a review reads the same with the network gone. -->
 <script>__HIGHLIGHT__</script>
+<!-- marked and DOMPurify, inlined the same way: what is said in a thread is read as the markdown it was written in. -->
+<script>__MARKDOWN__</script>
 <script>
   let data = JSON.parse(document.getElementById("data").textContent);
   const state = { branch: 0, scope: "all", query: "", current: 0, reached: null };
@@ -1711,7 +1739,7 @@
     // A native tooltip is plain text, so the count stands on its own rather than being marked up.
     if (rows.length) bits.push(`${rows.length} comment${rows.length === 1 ? "" : "s"}, ${closed} resolved`);
     if (owed) bits.push(`${owed} waiting for GitHub`);
-    bits.push(notes.live ? "watched by Claude" : "kept in this browser");
+    bits.push(notes.live ? `watched by ${agentName()}` : "kept in this browser");
     if (staleCount) bits.push(`${staleCount} reopened`);
     els.logopen.title = bits.join(" \u00b7 ");
   }
@@ -1728,7 +1756,18 @@
   // Who GitHub takes the reader for, so a remark or a reply they wrote over there is not read back at them as a login.
   const mine_ = () => data.viewer || "";
   const isReader = (who) => who === "you" || (Boolean(mine_()) && who === mine_());
-  const spokenBy = (who) => (isReader(who) ? "you" : who === "session" ? "claude" : who);
+  // The session's side is whichever agent answers on it, which names itself on what it writes (`name`); a word written
+  // before agents named themselves, or by one that did not, is the agent's.
+  const spokenBy = (who, name) => (isReader(who) ? "you" : who === "session" ? name || "agent" : who);
+  // Who is answering on this desk: the agent that said something here last, by the name it gave.
+  function agentName() {
+    let last = null;
+    for (const note of mine()) {
+      const said = [...(note.who ? [] : [note]), ...(note.replies || []).filter((answer) => answer.who === "session")];
+      for (const word of said) if (word.name && (!last || String(word.at) >= String(last.at))) last = word;
+    }
+    return last ? last.name : "the agent";
+  }
 
   const saidWhen = (when, who) => {
     const from = who && who !== "you" && who !== "session" ? "submitted on the pull request" : "submitted here";
@@ -2604,35 +2643,6 @@
       .replace(/<img[^>]*\balt="([^"]*)"[^>]*>/gi, "$1")
       .replace(/<\/?(?:sub|sup)\s*\/?>/gi, "");
 
-  function phrase(into, text) {
-    // Bold as bold, a link as a link, and a badge as the word it stands for: assembled as nodes, so nothing said on a
-    // pull request can become part of this page.
-    for (const piece of text.split(/(!?\[[^\]\n]*\]\([^)\s]+\)|\*\*[^*\n]+\*\*)/)) {
-      if (!piece) continue;
-      const badge = piece.match(/^!\[([^\]\n]*)\]\([^)\s]+\)$/);
-      const link = piece.match(/^\[([^\]\n]*)\]\(([^)\s]+)\)$/);
-      const bold = piece.match(/^\*\*([^*\n]+)\*\*$/);
-      if (badge) {
-        const word = badge[1].replace(/\s*badge$/i, "").trim();
-        if (word) into.append(document.createTextNode(word));
-      } else if (link) {
-        const anchor = document.createElement("a");
-        anchor.href = /^https?:\/\//i.test(link[2]) ? link[2] : "#";
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        anchor.textContent = link[1] || link[2];
-        into.append(anchor);
-      } else if (bold) {
-        // Read on: a heading from a pull request carries its badge inside the bold rather than beside it.
-        const strong = document.createElement("strong");
-        phrase(strong, bold[1]);
-        into.append(strong);
-      } else {
-        into.append(document.createTextNode(piece));
-      }
-    }
-  }
-
   const outline = (text) =>
     spoken(text)
       .replace(/```[a-z0-9+#-]*/gi, " ")
@@ -2643,55 +2653,98 @@
       .replace(/\s+/g, " ")
       .trim();
 
-  function quotes(chunk) {
-    // The chunk in runs of lines, each said to be quoted or not: consecutive quoted lines are one passage, so a
-    // paragraph answered line by line reads as the paragraph it is.
-    const runs = [];
-    for (const line of chunk.split("\n")) {
-      const quoted = /^\s*>\s?/.test(line);
-      const said = quoted ? line.replace(/^\s*>\s?/, "") : line;
-      const last = runs[runs.length - 1];
-      if (last && last[0] === quoted) last[1] += `\n${said}`;
-      else runs.push([quoted, said]);
-    }
-    // The break between a passage and the words around it is the blockquote's own, so it is not kept twice.
-    return runs.map(([quoted, said]) => [quoted, quoted ? said : said.replace(/^\n/, "").replace(/\n$/, "")]);
+  // What is said in a thread is read as the markdown it was written in, the way a pull request reads it: GitHub
+  // flavoured, with a line break kept where it was typed. Three things are held back, so nothing said can become part
+  // of this page or reach out of it: HTML typed into the text is shown as the text it is, a picture is never fetched (a
+  // badge reads as the word it stands for, any other picture as a link to it), and what marked writes passes DOMPurify
+  // before it is put down.
+  const escaped = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const reading =
+    window.marked && window.DOMPurify
+      ? new marked.Marked({
+          gfm: true,
+          breaks: true,
+          renderer: {
+            html: ({ text }) => escaped(text),
+            image({ href, text }) {
+              const alt = String(text || "");
+              const word = alt.replace(/\s*badge$/i, "").trim();
+              if (/badge$/i.test(alt) || !/^https?:\/\//i.test(href || "")) return escaped(word || alt);
+              return `<a href="${escaped(href)}">${escaped(alt || href)}</a>`;
+            },
+            code({ text, lang }) {
+              // A fence's language is a label rather than code, and the code keeps its indentation and no trailing blank.
+              const tongue = String(lang || "").trim().split(/\s+/)[0];
+              const said = String(text).replace(/\n+$/, "");
+              const known = tongue && window.hljs && hljs.getLanguage(tongue);
+              const painted = known ? hljs.highlight(said, { language: tongue, ignoreIllegals: true }).value : escaped(said);
+              return `<pre><code>${painted}</code></pre>`;
+            },
+          },
+        })
+      : null;
+  const SANITIZE = {
+    RETURN_DOM_FRAGMENT: true,
+    FORBID_TAGS: ["img", "video", "audio", "picture", "source", "iframe", "object", "embed", "style", "form", "svg", "math"],
+    FORBID_ATTR: ["style"],
+  };
+
+  // A file of the review named with a line, the way a session names code: `src/a.py:40`, `src/a.py:40-52`, or a link
+  // to `src/a.py#L40`. What it names, or null where the review holds no such file.
+  function spotOf(named) {
+    const found = String(named || "").match(/^([^\s:#`]+?)(?::(\d+)(?:[-–](\d+))?|#L(\d+)(?:-L?(\d+))?)?$/);
+    if (!found) return null;
+    const path = found[1].replace(/\\/g, "/").replace(/^\.\//, "");
+    const line = Number(found[2] || found[4] || 0);
+    const fits = (held) => held === path || path.endsWith(`/${held}`) || held.endsWith(`/${path}`);
+    return view().files.some((file) => fits(file.path)) ? { path, line } : null;
+  }
+
+  function leadsTo(element, spot) {
+    element.classList.add("spot");
+    element.title = spot.line ? `${spot.path}, line ${spot.line}` : spot.path;
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      reachSpot(spot.path, spot.line, "new");
+    });
   }
 
   function written(host, text) {
-    // Comments are typed by hand, so the little markdown that carries meaning is honoured: a fenced block stays code
-    // with its indentation, backticks stay code, and line breaks stay where they were put. Assembled as nodes rather
-    // than as markup, so nothing a reviewer pastes can become part of the page.
-    String(text)
-      .split("```")
-      .forEach((chunk, index) => {
-        if (index % 2) {
-          const block = document.createElement("pre");
-          const code = document.createElement("code");
-          const lines = chunk.replace(/^\n/, "").split("\n");
-          // A fence carries its language on the opening line, which is a label rather than part of the code.
-          if (lines.length > 1 && lines[0].trim() && !/\s/.test(lines[0].trim())) lines.shift();
-          code.textContent = lines.join("\n").replace(/\n+$/, "");
-          block.append(code);
-          host.append(block);
-          return;
-        }
-        // A run of quoted lines is what a reply looks like when it answers a passage: shown as the passage it quotes,
-        // set apart from the words answering it, rather than as the marks that were typed.
-        for (const [quoted, part] of quotes(spoken(chunk))) {
-          const into = quoted ? host.appendChild(document.createElement("blockquote")) : host;
-          for (const piece of part.split(/(`[^`\n]+`)/)) {
-            if (!piece) continue;
-            if (piece.length > 2 && piece.startsWith("`") && piece.endsWith("`")) {
-              const code = document.createElement("code");
-              code.textContent = piece.slice(1, -1);
-              into.append(code);
-            } else {
-              phrase(into, piece);
-            }
-          }
-        }
-      });
+    if (!reading) {
+      host.textContent = String(text);
+      return host;
+    }
+    const made = DOMPurify.sanitize(reading.parse(spoken(text), { async: false }).trim(), SANITIZE);
+    for (const link of made.querySelectorAll("a[href]")) {
+      const href = link.getAttribute("href");
+      if (/^(https?:|mailto:)/i.test(href)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        continue;
+      }
+      // Anything else is a place: a file of the review is reached where the review shows it, and an address this
+      // page cannot open is left as the words it was written as.
+      let named = href;
+      try {
+        named = decodeURI(href);
+      } catch {
+        // Written with a stray percent sign: read as it stands.
+      }
+      const spot = !href.startsWith("#") && spotOf(named);
+      if (spot) {
+        leadsTo(link, spot);
+      } else {
+        link.removeAttribute("href");
+      }
+    }
+    for (const code of made.querySelectorAll("code")) {
+      if (code.closest("pre")) continue;
+      const spot = spotOf(code.textContent.trim());
+      if (spot) leadsTo(code, spot);
+    }
+    host.classList.add("md");
+    host.append(made);
     return host;
   }
 
@@ -2744,8 +2797,9 @@
       // Whose remark it is, said where a reply says whose it is. Where it was written is the one thing left to hovering:
       // a thread reads the same either way, and this desk is where the reader is reading it.
       const from = document.createElement("span");
-      from.className = `by ${note.who ? (isReader(note.who) ? "you" : "them") : "you"}`;
-      from.textContent = note.who ? spokenBy(note.who) : "you";
+      // A remark a session opened of its own says which agent opened it; one written here without a name is the reader's.
+      from.className = `by ${note.who ? (isReader(note.who) ? "you" : "them") : note.name ? "session" : "you"}`;
+      from.textContent = note.who ? spokenBy(note.who) : note.name || "you";
       who.append(document.createTextNode(" "), from);
       head.title = saidWhen(note.at, note.who);
     }
@@ -2934,7 +2988,7 @@
       const from = document.createElement("span");
 
       from.className = "who";
-      from.textContent = spokenBy(answer.who);
+      from.textContent = spokenBy(answer.who, answer.name);
       // When it was said and where it stands, kept for the asking: in the line they say little and take the room the
       // reply is read in.
       from.title = answer.whisper ? `${answer.at}, kept here` : saidWhen(answer.at, answer.who);

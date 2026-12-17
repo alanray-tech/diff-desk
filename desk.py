@@ -154,7 +154,8 @@ def show(note, since=None):
         # rather than answering the remark, and what it hangs under is said when it is not the remark itself.
         kind = "whisper " if answer.get("whisper") else ""
         on = f" on [{answer['on']}]" if answer.get("on") is not None else ""
-        said = f"{kind}{answer['who']}{on}"
+        name = f" ({answer['name']})" if answer.get("name") else ""
+        said = f"{kind}{answer['who']}{name}{on}"
         # What woke the session, marked: a thread is printed whole, so without this the line that is news reads like
         # the ones it has already answered.
         news = "*" if since is not None and answer.get("event", 0) > since else " "
@@ -492,14 +493,21 @@ def comment(args):
     }
     if end and end != line:
         note["line"], note["endLine"] = min(line, end), max(line, end)
-    outcome = ask("/comments", {"comments": [note], "who": "session"})
+    outcome = ask("/comments", {"comments": [note], "who": "session", **signature()})
     if outcome is None:
         sys.exit("nothing is serving")
     print(f"commented [{outcome['seq']}] on {args.where}")
 
 
+def signature():
+    """The name what this session writes is signed with, which the page shows as the author: DIFF_DESK_NAME, or Claude
+    where Claude Code runs this; nothing where neither says, which the page reads as the agent."""
+    name = os.environ.get("DIFF_DESK_NAME", "").strip() or ("Claude" if os.environ.get("CLAUDECODE") else "")
+    return {"name": name} if name else {}
+
+
 def reply(args):
-    order = {"seq": args.seq, "text": " ".join(args.text), "who": "session", "whisper": args.whisper}
+    order = {"seq": args.seq, "text": " ".join(args.text), "who": "session", "whisper": args.whisper, **signature()}
     if args.on is not None:
         order["on"] = args.on
     outcome = ask("/reply", order)
@@ -527,7 +535,8 @@ def forget(args):
 
 
 def resolve(args):
-    outcome = ask("/resolve", {"seq": args.seq, "answer": args.answer, "resolved": not args.reopen, "who": "session"})
+    order = {"seq": args.seq, "answer": args.answer, "resolved": not args.reopen, "who": "session", **signature()}
+    outcome = ask("/resolve", order)
     if outcome is None:
         sys.exit("nothing is serving")
     print(f"{'reopened' if args.reopen else 'closed'} {outcome['resolved']} comment(s)")

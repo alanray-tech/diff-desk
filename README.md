@@ -51,7 +51,8 @@ The page comes up on `127.0.0.1:8787`, each ref a tab, scoped to the whole range
 - **Every comment wears the number it is referred to by**, so an answer saying "[58]" points at a thread. Press `#`, type the number, and the page goes to it, unfolding whatever was folded; a URL ending in `#58` lands the same way.
 - **Any box takes an image or a video**: pasted from the clipboard, dropped onto the box, or picked with **Attach** - `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`, `.mp4`, `.mov`, `.webm`, up to 10MB an image and 100MB a video. It is kept on the desk as it arrives and shown as a thumbnail carrying the way to leave it out again; once the comment is written, a click opens the file whole.
 - **Those nine are what can travel**, and a box takes nothing else. GitHub's comment box in a browser takes far more - a PDF, a spreadsheet, a markdown file, an archive, audio, a dump - by uploading through a browser session; the endpoint a token can reach answers every other type with `content_type is not included in the list of allowed content types`. Taking such a file here would keep it where the pull request could never hold it, which is the one thing this desk does not do.
-- A comment keeps the markdown that carries meaning: fenced blocks and backticks stay code, `>` lines read as the passage they quote. Pasted text is only ever text.
+- Comments, replies and whispers read as the GitHub-flavoured markdown they were written in (marked, vendored and inlined like highlight.js): headings, lists, task lists, tables, links, quotes, and fenced code highlighted by its language. A `path:line` in backticks, or a link to `path#L40`, takes the reader to that line when the review holds the file. Pasted text is only ever text: HTML typed into it is shown as typed, a picture is never fetched (a badge reads as its word), and what is rendered passes DOMPurify.
+- Whoever answers on the session's side signs what they write with `DIFF_DESK_NAME` (Claude Code is recognised by itself), and the page names them by it: Claude, Codex, Cursor, or whichever agent drives the desk. A word nobody signed reads as the agent's.
 - Comments survive a reload, a refresh and a browser closed on them, a half-written reply included.
 - **Comments** in the header opens the panel: every thread on the branch, open or resolved, waiting for GitHub or local only. Clicking one jumps to it.
 
@@ -106,8 +107,9 @@ A review is identified by its pull request, not by the ref it is read from. The 
 | `gen_diff_data.py` | turns a git range into the payload a page renders: hunks, digests, pull request threads |
 | `serve_diff.py` | the local server: the page, rescans, file slices, comments, resolutions, pull request posts |
 | `semantic.py` | the semantic view: Python statements matched across the old and new files, laid out in two columns |
-| `diff_desk_template.html` | the page itself, with `__DIFF_DATA__` and `__BUILD__` substituted at build time |
-| `SKILL.md` | how a Claude Code session drives all of the above |
+| `diff_desk_template.html` | the page itself, with `__DIFF_DATA__`, `__HIGHLIGHT__`, `__MARKDOWN__` and `__BUILD__` substituted at build time |
+| `vendor/` | highlight.js, marked and DOMPurify with their licences, inlined into the page as it is built |
+| `SKILL.md` | how an agent session (Claude Code, Codex, ...) drives all of the above |
 
     pip install pytest pytest-xdist playwright && playwright install chromium firefox webkit
     python3 -m pytest
