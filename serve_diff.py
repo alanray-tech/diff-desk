@@ -894,6 +894,22 @@ def reader():
         return ""
 
 
+def signed(order):
+    """The name the agent writing on the session's side signs with, on one line and short; None where it gave none.
+
+    The session's side is whichever agent drives the desk - Claude Code, Codex, Cursor, another - so the page says who
+    answered rather than taking every session for one of them.
+    """
+    name = " ".join(str(order.get("name") or "").split())[:40]
+    return name or None
+
+
+def signature(who, order):
+    """What a word said from `who` carries of its author: the session's signature, and nothing of the reader's."""
+    name = signed(order) if who == "session" else None
+    return {"name": name} if name else {}
+
+
 def author_of(said):
     """Who wrote one comment on the pull request, or that it came from there when GitHub names nobody."""
     return (said.get("author") or {}).get("login") or "github"
@@ -1331,6 +1347,11 @@ class Handler(BaseHTTPRequestHandler):
         # A batch the session records of its own is stamped as its word, so a watch for what the reviewer says does
         # not wake on it; anything else was written on the page.
         by = "session" if isinstance(body, dict) and "comments" in body and body.get("who") == "session" else "you"
+        # Signed by the agent that opened it; a remark written on the page is the reader's, whatever it carries.
+        name = signature(by, body) if isinstance(body, dict) else {}
+        for note in batch:
+            note.pop("name", None)
+            note.update(name)
         # The commit a remark was written on, where the writer did not say: a comment recorded through the API is
         # taken as written on its branch as it is served now.
         served = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else {"branches": []}
@@ -1459,6 +1480,7 @@ class Handler(BaseHTTPRequestHandler):
         # it. Nothing that hangs under a whisper can leave either, the pull request holding no such thing to answer.
         on = order.get("on")
         said = {"who": who, "text": text, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "github": "none"}
+        said.update(signature(who, order))
         if order.get("images"):
             said["images"] = carried(order)
         if on is not None:
@@ -1516,6 +1538,7 @@ class Handler(BaseHTTPRequestHandler):
                     row["state"] = "resolved" if closing else "open"
                     if answer:
                         said = {"who": who, "text": answer, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "github": "none"}
+                        said.update(signature(who, order))
                         if order.get("images"):
                             said["images"] = carried(order)
                         # An answer the thread already ends with, from the same side, is the same answer asked for

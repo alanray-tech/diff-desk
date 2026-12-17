@@ -1797,6 +1797,44 @@ def test_a_remark_the_session_opens_is_not_news_for_itself(desk):
     assert {row["seq"]: row for row in desk.get("/comments")}[page["seq"]]["eventBy"] == "you"
 
 
+def test_what_a_session_writes_is_signed_by_the_agent_writing_it(desk):
+    # The session's side is whichever agent drives the desk, and it signs what it writes: a reply, the answer that
+    # closes a thread, and a remark it opens of its own.
+    codex = {"DIFF_DESK_NAME": "Codex", "CLAUDECODE": ""}
+    made = desk.post("/comments", {"branch": "feature", "path": "sample.py", "line": 12, "side": "new", "text": "who?"})
+    assert desk.cli("reply", str(made["seq"]), "signed", env=codex).communicate(timeout=60)[0].startswith("replied")
+    assert desk.cli("resolve", str(made["seq"]), "--answer", "closed", env=codex).communicate(timeout=60)[0]
+    opened = desk.cli("comment", "sample.py:13", "a remark of its own", "--branch", "feature", env=codex)
+    assert opened.communicate(timeout=60)[0].startswith("commented [")
+    # Claude Code says so itself; an agent that gives no name signs nothing, which the page reads as the agent.
+    claude = {"DIFF_DESK_NAME": "", "CLAUDECODE": "1"}
+    assert desk.cli("reply", str(made["seq"]), "from claude", env=claude).communicate(timeout=60)[0]
+    nobody = {"DIFF_DESK_NAME": "", "CLAUDECODE": ""}
+    assert desk.cli("reply", str(made["seq"]), "unsigned", env=nobody).communicate(timeout=60)[0]
+    rows = {row["seq"]: row for row in desk.get("/comments")}
+    assert [(reply["text"], reply.get("name")) for reply in rows[made["seq"]]["replies"]] == [
+        ("signed", "Codex"),
+        ("closed", "Codex"),
+        ("from claude", "Claude"),
+        ("unsigned", None),
+    ]
+    assert [row.get("name") for row in rows.values() if row["text"] == "a remark of its own"] == ["Codex"]
+    printed = desk.cli("comments", "--all", env=codex).communicate(timeout=60)[0]
+    assert "session (Codex)" in printed
+
+    # A name is the session's to give: the reader's words carry none, whatever arrives with them, and one given is
+    # kept to a short line.
+    desk.post("/reply", {"seq": made["seq"], "text": "mine", "who": "you", "name": "Codex"})
+    written = {"branch": "feature", "path": "sample.py", "line": 14, "side": "new", "text": "page", "name": "Codex"}
+    page = desk.post("/comments", {"comments": [written]})
+    long = desk.post("/reply", {"seq": made["seq"], "text": "long", "who": "session", "name": "x\n" + "y" * 80})
+    assert long["ok"]
+    rows = {row["seq"]: row for row in desk.get("/comments")}
+    assert "name" not in rows[made["seq"]]["replies"][-2]
+    assert "name" not in rows[page["seq"]]
+    assert rows[made["seq"]]["replies"][-1]["name"] == "x " + "y" * 38
+
+
 def test_the_branch_has_moved_on_when_a_modified_file_changes_again(desk):
     gen_diff_data.run(desk.repo, "checkout", "-q", "feature")
     written = desk.repo / "added.py"

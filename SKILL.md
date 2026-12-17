@@ -53,6 +53,8 @@ A remark of the session's own - a note from a discussion, a finding of its own r
 
     python3 ~/.claude/skills/diff-desk/desk.py comment sample.py:40-52 "this loop runs once per substep"
 
+What a session writes is markdown (GitHub flavoured), rendered in the thread as it is on a pull request: lists, tables, fenced code with its language, and `path:line` in backticks, which takes the reader to that line. It is signed with the name in `DIFF_DESK_NAME` (Claude where Claude Code runs it), which the page shows as the author; set it to the agent driving the desk when that is not Claude Code.
+
 Reply when the answer needs discussing, resolve when it is settled - a resolved thread keeps its remark and every reply, and the reviewer can reopen it. A whisper is neither: printed as `[i] whisper <who> ...` in a thread, it is written for this side of the desk - what the reviewer wants looked at, what is left to do - and it never reaches the pull request, so it is guidance to act on rather than a remark to answer. It hangs on what it is about, said as `on [j]` when that is not the remark itself, and it is answered with a whisper of its own: a reviewer's "check whether this is true, and if it is not just resolve it" is answered with `reply 3 --whisper --on 0 "done."` and the thread closed with `resolve 3`, which leaves nothing of it on the pull request. A whisper stands on the remark or on a reply, and every comment carries one way to add another about it. `forget` lets go of the last whisper standing on one thing, the remark or a reply, whatever was said to the thread after it; one with a later whisper beside it stays, since what hangs under it would be left hanging from nothing. Asked with only the comment named, it lets go of the thread's last whisper. Resolving a comment that was posted to a pull request also resolves its thread there, and says "not resolved there yet" until GitHub confirms it.
 
 Nothing said here has left the desk until the reader sends the thread, so an answer that turns out to be wrong is rewritten rather than corrected underneath: `edit <seq> --reply <i>` keeps the earlier wording and leaves the thread reading as one answer. Append a correction only to what the pull request already holds.
@@ -81,7 +83,7 @@ Nothing a session writes reaches the pull request. `desk.py sync` only brings ba
 
 ## Changing the page
 
-`diff_desk_template.html` holds the page, with `__DIFF_DATA__` and `__BUILD__` substituted at build time. After editing it, verify with the suite rather than by inspection - it drives the real page in Chromium, WebKit and Firefox against a desk of its own, and covers the drag, mixed ranges, gap expansion, the single-click paths, the layout under a comment, and every exchange with a stand-in for `gh`:
+`diff_desk_template.html` holds the page, with `__DIFF_DATA__`, `__HIGHLIGHT__`, `__MARKDOWN__` and `__BUILD__` substituted at build time. After editing it, verify with the suite rather than by inspection - it drives the real page in Chromium, WebKit and Firefox against a desk of its own, and covers the drag, mixed ranges, gap expansion, the single-click paths, the layout under a comment, and every exchange with a stand-in for `gh`:
 
     cd ~/.claude/skills/diff-desk && python3 -m pytest
 

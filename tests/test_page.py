@@ -3641,6 +3641,51 @@ def test_a_reply_says_whose_it_is_in_its_own_voice(page, desk):
     assert told[0]["name"] != told[1]["name"]
 
 
+def test_a_reply_reads_as_markdown_and_names_the_agent_that_wrote_it(page, desk):
+    branch = page.evaluate("() => data.branches[0].ref")
+    saying = f"answered in markdown, number {len(desk.get('/comments')) + 1}"
+    made = desk.post(
+        "/comments", [{"branch": branch, "path": "sample.py", "line": FIRST_EDIT, "side": "new", "text": saying}]
+    )["seq"]
+    answer = (
+        "It runs once per step.\n\n"
+        "## Why\n\n"
+        "- the *loop* is hoisted\n- see `sample.py:12` and [the line](sample.py#L10)\n\n"
+        "| case | cost |\n| --- | --- |\n| before | 2 |\n| after | 1 |\n\n"
+        "```python\ndef area(r):\n    return r * r\n```\n\n"
+        "![a picture](https://example.com/shot.png) and <b>raw</b>"
+    )
+    desk.post("/reply", {"seq": made, "text": answer, "who": "session", "name": "Codex"})
+    desk.post("/reply", {"seq": made, "text": "said before agents signed", "who": "session"})
+    page.reload(wait_until="load")
+    page.wait_for_selector(f"#note-{made} .line.reply")
+    replies = page.locator(f"#note-{made} .line.reply")
+    # Whose words they are is the agent's own name, never one agent's taken for all of them.
+    assert replies.nth(0).locator(".who").inner_text() == "Codex"
+    assert replies.nth(1).locator(".who").inner_text() == "agent"
+    said = replies.nth(0).locator(".said .text")
+    assert said.locator("h2").inner_text() == "Why"
+    assert said.locator("ul > li").count() == 2
+    assert said.locator("li em").inner_text() == "loop"
+    assert said.locator("table td").all_inner_texts() == ["before", "2", "after", "1"]
+    block = said.locator("pre code")
+    assert block.inner_text() == "def area(r):\n    return r * r"
+    # Code is highlighted by the language its fence names, as the diff is.
+    assert block.locator(".hljs-keyword").first.inner_text() == "def"
+    # A picture is never fetched from here, and HTML typed into the text stays the text it is.
+    assert said.locator("img").count() == 0
+    assert said.locator("b").count() == 0
+    assert "<b>raw</b>" in said.inner_text()
+    assert said.locator("a[href='https://example.com/shot.png']").count() == 1
+    # A file of the review named with its line takes the reader there.
+    spots = said.locator(".spot")
+    assert spots.count() == 2
+    assert spots.nth(0).get_attribute("title") == "sample.py, line 12"
+    assert spots.nth(1).get_attribute("title") == "sample.py, line 10"
+    spots.nth(1).click()
+    page.wait_for_selector("tr.flash")
+
+
 def test_a_reply_pressed_twice_while_it_is_out_is_said_once(page, desk):
     branch = page.evaluate("() => data.branches[0].ref")
     saying = f"answered under a slow server, number {len(desk.get('/comments')) + 1}"
